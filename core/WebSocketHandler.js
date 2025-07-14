@@ -89,9 +89,16 @@ class WebSocketHandler {
 
   authenticate(token) {
     if (!jwt) throw new Error("JWT module not available");
-    this._user = jwt.verify(token);
-    if (!this._user) throw new Error("Invalid token");
-    return this._user;
+
+    const user = jwt.verify(token);
+    if (!user) throw new Error("Invalid token");
+
+    // Save auth state to the socket
+    this._user = user;
+    this.ws._authenticated = true;
+    this.ws._user = user;
+
+    return user;
   }
 
   logout() {
