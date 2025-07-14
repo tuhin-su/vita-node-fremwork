@@ -94,6 +94,12 @@ class WebSocketHandler {
     return this._user;
   }
 
+  logout() {
+    this._user = null;
+    this.ws._authenticated = false;
+    this.ws._user = null;
+  }
+
   requireAuth() {
     if (!this._user) {
       throw new Error("Authentication required");
