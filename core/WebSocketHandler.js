@@ -60,6 +60,29 @@ class WebSocketHandler {
     }
   }
 
+  broadcastTo(payload, condition) {
+    const msg = JSON.stringify(payload);
+
+    for (const client of this.wss.clients) {
+      // Check if the client is open and has _user object
+      if (client.readyState === 1 && client._user) {
+        let match = true;
+
+        for (const key in condition) {
+          if (client._user[key] !== condition[key]) {
+            match = false;
+            break;
+          }
+        }
+
+        if (match) {
+          client.send(msg);
+        }
+      }
+    }
+  }
+  // this.broadcastTo({ event: 'refresh' }, { role: 'admin' });
+
   // Send to all except self
   onlyOthers(payload) {
     const msg = JSON.stringify(payload);
