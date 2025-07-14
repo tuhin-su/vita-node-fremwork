@@ -176,3 +176,5 @@ Perfect for real-time apps like dashboards, chat, booking systems, and admin pan
 | **`getVariable(key)`**        | Returns a stored variable scoped to the current handler instance.                                                                                       |
 | **`setVariable(key, value)`** | Sets a variable scoped to the current handler. Can be used for temporary flags or caching.                                                              |
 | **`log(...args)`**            | Logs messages to console with the handler namespace as a prefix. Useful for debugging or tracing actions.                                               |
+| **`broadcastTo(payload, condition)`** | Sends a JSON-formatted message to all connected WebSocket clients whose `_user` metadata matches all key-value pairs in the `condition` object. Supports multiple conditions for targeted broadcasting. |
+
