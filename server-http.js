@@ -18,30 +18,39 @@ const server = http.createServer((req, res) => {
   }
 
   // Serve static files from /www for other requests
-  let filePath = path.join(__dirname, 'www/browser', req.url === '/' ? 'index.html' : req.url);
-  
+  let urlPath = req.url.split('?')[0]; // Ignore query params for file serving
+  let filePath = path.join(__dirname, 'www/browser', urlPath === '/' ? 'index.html' : urlPath);
+
   // Check if the file exists
   fs.stat(filePath, (err, stat) => {
-    if (err || !stat.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end("Not Found");
-      return;
+    if (!err && stat.isFile()) {
+      // File exists: serve it with the appropriate content type
+      const ext = path.extname(filePath);
+      const contentType = {
+        '.html': 'text/html',
+        '.js': 'application/javascript',
+        '.css': 'text/css',
+        '.json': 'application/json',
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        // Add more types as needed for your bundle
+      }[ext] || 'application/octet-stream';
+
+      res.writeHead(200, { 'Content-Type': contentType });
+      fs.createReadStream(filePath).pipe(res);
+    } else {
+      // File doesn't exist: check if this is likely an SPA route (no file extension)
+      // If it has no extension, fallback to serving index.html for client-side routing
+      if (path.extname(urlPath) === '') {
+        filePath = path.join(__dirname, 'www/browser', 'index.html');
+        res.writeHead(200, { 'Content-Type': 'text/html' });
+        fs.createReadStream(filePath).pipe(res);
+      } else {
+        // Otherwise, it's a missing asset: return 404
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end("Not Found");
+      }
     }
-
-    // Determine content type based on file extension
-    const ext = path.extname(filePath);
-    const contentType = {
-      '.html': 'text/html',
-      '.js': 'application/javascript',
-      '.css': 'text/css',
-      '.json': 'application/json',
-      '.png': 'image/png',
-      '.jpg': 'image/jpeg',
-      // Add more types as needed for your bundle
-    }[ext] || 'application/octet-stream';
-
-    res.writeHead(200, { 'Content-Type': contentType });
-    fs.createReadStream(filePath).pipe(res);
   });
 });
 
