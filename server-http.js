@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   }
 
   // Serve static files from /www for other requests
-  let filePath = path.join(__dirname, 'www', req.url === '/' ? 'index.html' : req.url);
+  let filePath = path.join(__dirname, 'www/browser', req.url === '/' ? 'index.html' : req.url);
   
   // Check if the file exists
   fs.stat(filePath, (err, stat) => {
